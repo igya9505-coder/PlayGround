@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hu">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111a1d">
 <title>NEON NEGYED — Városi autóverseny</title>
@@ -72,6 +72,18 @@ for(let i=-extent-1;i<=extent+1;i++){
 // Simple city light posts.
 const polemat=mat(0x343d3c,.5,.5), lampmat=new THREE.MeshStandardMaterial({color:0xffedbf,emissive:0xffc86d,emissiveIntensity:1.4});
 for(let i=-extent;i<=extent;i++)for(let j=-extent;j<=extent;j++)if((i+j)%2===0){let x=i*step+9,z=j*step+9;box(scene,.18,5,.18,polemat,x,2.5,z,false);box(scene,1.6,.17,.18,polemat,x+.6,4.85,z,false);box(scene,.48,.16,.4,lampmat,x+1.2,4.77,z,false)}
+// Útburkolati részletek: kerékvetők, padok, szemetesek és jelzőoszlopok.
+const curbMat=mat(0xbfc2b6,.72), signMat=mat(0xe8ede3,.55), redMat=new THREE.MeshStandardMaterial({color:0xb94438,emissive:0x310600,roughness:.55});
+for(let i=-extent;i<=extent;i++)for(let j=-extent;j<=extent;j++){
+ const cx=i*step,cz=j*step;
+ // Zebracsíkok minden útkereszteződés egyik oldalan.
+ for(let k=-5;k<=5;k+=2.2){box(scene,1.15,.025,3.15,signMat,cx+k,.102,cz-20,false);box(scene,3.15,.025,1.15,signMat,cx-20,.102,cz+k,false)}
+ // Pad és hulladékgyűjtő a járdasarkokon.
+ box(scene,4,.18,.7,mat(0x735d42,.75),cx-14,.28,cz+14,false);box(scene,.22,1.1,.22,polemat,cx-15.7,.8,cz+14,false);box(scene,.22,1.1,.22,polemat,cx-12.3,.8,cz+14,false);
+ const bin=new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,1.25,12),mat(0x30474a,.5,.25));bin.position.set(cx+14,.62,cz-14);bin.castShadow=true;scene.add(bin);
+ // Kéttűzű jelzőoszlopok.
+ box(scene,.12,2.1,.12,polemat,cx+17,1.05,cz+17,false);box(scene,.8,.55,.22,redMat,cx+17,1.95,cz+17,false);box(scene,.8,.55,.22,mat(0x53724a,.55),cx+17,1.95,cz+17.04,false);
+}
 // Player vehicle: custom sculpted coupe body, glass canopy, lamps, four wheels.
 const car=new THREE.Group();scene.add(car);car.position.set(0,.56,step-8);
 const bodymat=new THREE.MeshStandardMaterial({color:0xe24e35,metalness:.55,roughness:.25});
@@ -103,11 +115,18 @@ function trafficPosition(t,route){const span=step*2.5;const u=(t%1)*4;let x,z,dx
  return{x,z,dx,dz}}
 
 const keys=new Set();const keyMap={w:'w',arrowup:'w',s:'s',arrowdown:'s',a:'a',arrowleft:'a',d:'d',arrowright:'d',' ':'space'};
-addEventListener('keydown',e=>{const k=keyMap[e.key.toLowerCase()];if(k){keys.add(k);e.preventDefault()}if(e.key.toLowerCase()==='r')resetCar();if(e.key==='Escape'||e.key.toLowerCase()==='p')togglePause()});
-addEventListener('keyup',e=>keys.delete(keyMap[e.key.toLowerCase()]));
-document.querySelectorAll('.touchbtn').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.classList.add('pressed');b.setPointerCapture(e.pointerId)});const release=()=>{keys.delete(k);b.classList.remove('pressed')};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)});
+const clearInputs=()=>{keys.clear();document.querySelectorAll('.touchbtn').forEach(b=>b.classList.remove('pressed'))};
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();const k=keyMap[key];if(k){keys.add(k);e.preventDefault()}if(key==='r'){resetCar();e.preventDefault()}if(key==='escape'||key==='p')togglePause()});
+addEventListener('keyup',e=>{const k=keyMap[e.key.toLowerCase()];if(k)keys.delete(k)});
+addEventListener('blur',clearInputs);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInputs()});
+document.querySelectorAll('.touchbtn').forEach(b=>{const k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.classList.add('pressed');try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ const release=()=>{keys.delete(k);b.classList.remove('pressed')};
+ b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
+});
 function showToast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800)}
-function resetCar(){speed=0;yaw=0;car.position.set(0,.56,step-8);car.rotation.y=0;showToast('AUTÓ VISSZAÁLLÍTVA • IRÁNY AZ ÚT!')}
+function resetCar(){speed=0;steer=0;yaw=0;car.position.set(0,.56,step-8);car.rotation.y=0;clearInputs();tires.forEach(t=>t.rotation.x=0);showToast('AUTÓ VISSZAÁLLÍTVA • IRÁNY AZ ÚT!')}
 function togglePause(){if(!active)return;paused=!paused;document.querySelector('#pauseScreen').classList.toggle('hidden',!paused)}
 document.querySelector('#startBtn').addEventListener('click',()=>{active=true;document.querySelector('#startScreen').classList.add('hidden');renderer.domElement.focus()});
 document.querySelector('#resumeBtn').addEventListener('click',togglePause);document.querySelector('#pauseBtn').addEventListener('click',togglePause);
@@ -127,9 +146,18 @@ const clock=new THREE.Clock();let uiTimer=0;
 function collides(x,z){for(const s of solids)if(Math.abs(x-s.x)<s.halfX&&Math.abs(z-s.z)<s.halfZ)return true;return false}
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(!paused){elapsed+=dt;
  if(active){const throttle=(keys.has('w')?1:0)-(keys.has('s')?1:0);const turn=(keys.has('d')?1:0)-(keys.has('a')?1:0);const hand=keys.has('space');
-  if(throttle>0)speed=Math.min(42,speed+22*dt);else if(throttle<0)speed=Math.max(-9,speed-26*dt);else speed*=Math.pow(hand?.91:.985,dt*60);
-  if(hand)speed*=Math.pow(.96,dt*60);
-  const grip=Math.min(1,Math.abs(speed)/4);yaw+=turn*dt*(.65+grip*.92)*(speed<0?-1:1);car.rotation.y=yaw;
+  steer=THREE.MathUtils.lerp(steer,turn,.18);
+  if(throttle>0){
+   if(speed<0)speed+=28*dt;else speed=Math.min(42,speed+22*dt);
+  }else if(throttle<0){
+   if(speed>1.5)speed=Math.max(1.5,speed-34*dt);else speed=Math.max(-9,speed-14*dt);
+  }else{
+   speed*=Math.pow(hand?.91:.985,dt*60);
+   if(Math.abs(speed)<.04)speed=0;
+  }
+  if(hand)speed*=Math.pow(.93,dt*60);
+  const speedRatio=THREE.MathUtils.clamp(Math.abs(speed)/18,0,1);
+  yaw+=steer*dt*(.72+speedRatio*.78)*(speed<-.05?-1:1);car.rotation.y=yaw;
   const nx=car.position.x-Math.sin(yaw)*speed*dt,nz=car.position.z-Math.cos(yaw)*speed*dt;
   if(collides(nx,nz)){speed*=-.22;showToast('VIGYÁZZ, NE ÜTKÖZZ!');}else{car.position.x=nx;car.position.z=nz;distance+=Math.abs(speed)*dt;}
   tires.forEach(t=>t.rotation.x+=speed*dt*1.7);
