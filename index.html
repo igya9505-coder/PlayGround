@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111a1d">
+<title>NEON NEGYED — Városi autóverseny</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+:root{--lime:#d5ff45;--ink:#101719;--muted:#829092;--glass:rgba(13,21,23,.78);--line:rgba(220,255,242,.15)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101719;color:#f3f6ed;font-family:'Barlow Condensed',sans-serif}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;outline:0}#vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,15,17,.34),transparent 27%,transparent 67%,rgba(7,12,14,.56));z-index:1}.hud{position:fixed;inset:0;z-index:2;pointer-events:none}.topbar{position:absolute;left:28px;right:28px;top:22px;display:flex;align-items:flex-start;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:38px;height:38px;border:1px solid var(--lime);display:grid;place-items:center;color:var(--lime);font-size:22px;font-weight:900;transform:skew(-7deg)}.brand-title{font-size:17px;font-weight:800;letter-spacing:.12em;line-height:1}.brand-sub{font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#9ca8a1;margin-top:6px}.status{display:flex;gap:8px}.pill{padding:9px 12px;background:var(--glass);border:1px solid var(--line);font:10px 'DM Mono',monospace;letter-spacing:.08em;color:#c4cfca;backdrop-filter:blur(10px)}.pill b{color:var(--lime);font-weight:500}.right-stack{position:absolute;right:28px;top:90px;display:grid;gap:10px;width:174px}.panel{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);box-shadow:0 8px 32px #0002}.map-wrap{padding:8px}.map-head{display:flex;justify-content:space-between;align-items:center;padding:1px 2px 7px;font:9px 'DM Mono',monospace;letter-spacing:.12em;color:#a7b4ae}.live-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);display:inline-block;margin-right:5px}#map{width:100%;height:auto;display:block;background:#182123}.task{padding:12px 13px}.eyebrow{font:9px 'DM Mono',monospace;letter-spacing:.18em;color:var(--lime)}.task h3{margin:5px 0 2px;font-size:18px;letter-spacing:.04em}.task p{margin:0;color:#a9b5b0;font-size:13px;line-height:1.25}.task .progress{margin-top:10px;height:3px;background:#ffffff18}.task .progress i{display:block;height:100%;width:0;background:var(--lime);transition:width .3s}.bottom{position:absolute;left:28px;right:28px;bottom:24px;display:flex;align-items:flex-end;justify-content:space-between}.speedbox{display:flex;align-items:flex-end;gap:13px}.speed{font-size:72px;font-weight:700;line-height:.78;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.speed small{font:10px 'DM Mono',monospace;color:#a7b4ae;letter-spacing:.15em;display:block;margin-top:11px}.gearbox{border-left:1px solid var(--line);padding:4px 0 3px 12px;color:#bac5bf;font:10px 'DM Mono',monospace;line-height:1.8}.gearbox strong{font-size:21px;color:var(--lime);display:block;line-height:1}.drive-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;color:#b4c0b9;font:9px 'DM Mono',monospace;letter-spacing:.08em;white-space:nowrap;text-shadow:0 2px 6px #000}.drive-tip span{border:1px solid #ffffff35;background:#101719a8;padding:4px 7px;margin:0 2px}.actions{display:flex;gap:8px;pointer-events:auto}.icon-btn{width:42px;height:42px;border:1px solid var(--line);background:var(--glass);color:#eaf1e8;cursor:pointer;font-size:17px;backdrop-filter:blur(10px)}.icon-btn:hover{border-color:var(--lime);color:var(--lime)}.toast{position:absolute;top:23%;left:50%;transform:translate(-50%,-12px);padding:10px 18px;background:var(--lime);color:#121918;font:11px 'DM Mono',monospace;letter-spacing:.1em;opacity:0;transition:.25s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}.screen{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(90deg,rgba(9,16,18,.88),rgba(10,17,19,.44) 60%,rgba(8,14,16,.12));transition:opacity .5s,visibility .5s}.screen.hidden{opacity:0;visibility:hidden;pointer-events:none}.menu{width:min(540px,calc(100% - 40px));margin-left:min(4vw,55px)}.season{font:10px 'DM Mono',monospace;color:var(--lime);letter-spacing:.22em;margin-bottom:18px}.menu h1{font-size:clamp(65px,10vw,120px);font-weight:900;letter-spacing:-.045em;line-height:.77;margin:0;text-transform:uppercase}.menu h1 span{color:var(--lime);display:block}.menu-copy{max-width:360px;color:#b6c1bc;font-size:17px;line-height:1.35;margin:24px 0}.menu-meta{display:flex;gap:22px;margin:24px 0 27px}.meta-item b{display:block;color:#f4f7f0;font-size:17px;letter-spacing:.06em}.meta-item small{font:9px 'DM Mono',monospace;color:#87948f;letter-spacing:.12em}.primary{border:0;background:var(--lime);color:#111817;padding:14px 24px;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.12em;cursor:pointer;clip-path:polygon(0 0,92% 0,100% 30%,100% 100%,8% 100%,0 70%);transition:transform .2s,background .2s}.primary:hover{transform:translateY(-2px);background:#e6ff81}.keynotes{display:flex;gap:14px;margin-top:27px;color:#9ca9a3;font:9px 'DM Mono',monospace;letter-spacing:.05em}.keynotes b{color:#e5eee7;font-weight:400}.mobile-controls{display:none;position:fixed;z-index:3;inset:auto 15px 18px;justify-content:space-between;pointer-events:none}.pad{display:flex;gap:9px;pointer-events:auto}.touchbtn{width:57px;height:57px;border:1px solid #ffffff40;border-radius:50%;background:#101719a8;color:#fff;font:22px 'DM Mono',monospace;touch-action:none;user-select:none}.touchbtn:active,.touchbtn.pressed{background:var(--lime);color:#101719}.touchbtn.gas{width:70px;height:70px;color:var(--lime)}@media(max-width:700px){.topbar{left:14px;right:14px;top:13px}.brand-mark{width:32px;height:32px}.brand-title{font-size:14px}.brand-sub{font-size:8px}.status .pill{padding:7px;font-size:8px}.status .pill:nth-child(2){display:none}.right-stack{top:64px;right:13px;width:128px;gap:6px}.map-wrap{padding:5px}.map-head{font-size:8px;padding-bottom:4px}.task{padding:8px}.task h3{font-size:15px}.task p{font-size:11px}.bottom{left:15px;right:15px;bottom:102px}.speed{font-size:58px}.drive-tip{display:none}.actions{position:absolute;right:0;bottom:-78px}.icon-btn{width:36px;height:36px}.mobile-controls{display:flex}.menu{margin:0}.menu h1{font-size:76px}.menu-copy{font-size:15px}.keynotes{display:none}.screen{background:linear-gradient(90deg,rgba(9,16,18,.9),rgba(10,17,19,.38))}}@media(max-height:560px){.right-stack{top:68px}.bottom{bottom:16px}.speed{font-size:53px}.drive-tip{display:none}.mobile-controls{display:none}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="vignette"></div>
+<div class="hud" id="hud">
+  <div class="topbar"><div class="brand"><div class="brand-mark">N</div><div><div class="brand-title">NEON NEGYED</div><div class="brand-sub">SZABAD VEZETÉS // UTCÁK SOROZATA</div></div></div><div class="status"><div class="pill">NEGYED <b>04 / KELET</b></div><div class="pill">IDŐJÁRÁS <b>DERÜLT • 19°</b></div><div class="pill">KREDIT <b id="credits">2 450</b></div></div></div>
+  <div class="right-stack"><div class="panel map-wrap"><div class="map-head"><span><i class="live-dot"></i> VÁROSTÉRKÉP</span><span>É</span></div><canvas id="map" width="220" height="220"></canvas></div><div class="panel task"><div class="eyebrow">// UTCÁK KIHÍVÁSA</div><h3 id="missionTitle">ÉJSZAKAI HAJSZA</h3><p id="missionCopy">Érd el az ellenőrzőpontot, és tartsd az ívet!</p><div class="progress"><i id="progress"></i></div></div></div>
+  <div class="bottom"><div class="speedbox"><div class="speed"><span id="speed">000</span><small>KM/Ó</small></div><div class="gearbox">SEBESSÉG<strong id="gear">N</strong><span id="rpm">0,8K FORD/P</span></div></div><div class="drive-tip"><span>W</span><span>A</span><span>S</span><span>D</span> VEZETÉS <span>SPACE</span> KÉZIFÉK</div><div class="actions"><button class="icon-btn" id="soundBtn" title="Hang be/ki">♫</button><button class="icon-btn" id="nightBtn" title="Fényszórók be/ki">☾</button><button class="icon-btn" id="pauseBtn" title="Szünet">Ⅱ</button></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+<div class="mobile-controls"><div class="pad"><button class="touchbtn" data-key="a">‹</button><button class="touchbtn" data-key="d">›</button></div><div class="pad"><button class="touchbtn" data-key="s">▼</button><button class="touchbtn gas" data-key="w">▲</button></div></div>
+<div class="screen" id="startScreen"><div class="menu"><div class="season">NYÍLT VÁROS • 04. ÉVAD</div><h1>URALD AZ<br><span>UTAT.</span></h1><p class="menu-copy">A város a tiéd. Találd meg a saját vonalad, üldözd a fényeket, és hódíts meg minden utcát!</p><div class="menu-meta"><div class="meta-item"><b>5 × 5</b><small>NYÍLT NEGYED</small></div><div class="meta-item"><b>SZABAD</b><small>FELFEDEZÉS</small></div><div class="meta-item"><b>A TE</b><small>SAJÁT TEMPÓD</small></div></div><button class="primary" id="startBtn">INDULHAT A MOTOR&nbsp;&nbsp; ↗</button><div class="keynotes"><span><b>W A S D</b> VEZETÉS</span><span><b>SPACE</b> KÉZIFÉK</span><span><b>R</b> AUTÓ VISSZAÁLLÍTÁSA</span></div></div></div>
+<div class="screen hidden" id="pauseScreen"><div class="menu"><div class="season">A VEZETÉS SZÜNETEL</div><h1>PIHENJ<br><span>EGYET.</span></h1><p class="menu-copy">A város megvár, amíg újra útra kelnél.</p><button class="primary" id="resumeBtn">VISSZA AZ ÚTRA&nbsp;&nbsp; ↗</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// NEON NEGYED — procedurálisan generált, szabadon bejárható városi autós játék.
+const mount=document.querySelector('#game'), scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91a8aa);scene.fog=new THREE.FogExp2(0x91a8aa,.0039);
+const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcce7ed,0x505549,2.15));const sun=new THREE.DirectionalLight(0xffe1b8,3.15);sun.position.set(-65,100,-35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=115;sun.shadow.camera.bottom=-115;sun.shadow.bias=-.0002;scene.add(sun);
+const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const asphalt=mat(0x343c3d),sidewalk=mat(0x8d9288),grass=mat(0x596c57),white=mat(0xdde1d5),lane=mat(0xb4b6a8), dark=mat(0x161b1e), glass= new THREE.MeshStandardMaterial({color:0x8eb5bd,metalness:.45,roughness:.22}), foliage=[0x566f55,0x6c7753,0x465f50].map(c=>mat(c));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(700,700),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+const solids=[];const roadHalf=7,block=42,step=block+roadHalf*2,extent=2;
+function box(parent,w,h,d,material,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+// City streets and broad, walkable blocks.
+for(let i=-extent;i<=extent;i++)for(let j=-extent;j<=extent;j++){
+ const cx=i*step,cz=j*step;
+ box(scene,block,0.12,block,sidewalk,cx,-.045,cz,false);
+ const seed=Math.abs(Math.sin((i+13)*37.7+(j-9)*19.1)*10000)%1;
+ if(seed<.13){const plaza=box(scene,block,0.13,block,grass,cx,.02,cz,false);plaza.material=foliage[Math.floor(seed*100)%foliage.length];}
+ else {
+  const count=2+(seed>.55?1:0);
+  for(let k=0;k<count;k++){
+   const px=cx+(k%2?1:-1)*(5.5+((seed*41+k*9)%5)),pz=cz+(k<2?-1:1)*(5.2+((seed*23+k*7)%5));
+   let w=10+(seed*15+k*3)%8,d=10+(seed*13+k*5)%8,h=12+(seed*59+k*11)%39;
+   const palette=[0x77827f,0xa49b89,0x56666a,0x9b8f81,0x667476,0xb4aa96];
+   const bmat=mat(palette[Math.floor((seed*100+k*7)%palette.length)],.82);
+   const building=box(scene,w,h,d,bmat,px,h/2, pz);solids.push({x:px,z:pz,halfX:w/2+1.2,halfZ:d/2+1.2});
+   // Rooftop trims and horizontal window ribbons.
+   box(scene,w+.22,.45,d+.22,mat(0x434c4b),px,h+.2,pz);
+   const winMat=new THREE.MeshStandardMaterial({color:seed>.6?0x8b9b8e:0x789397,emissive:seed>.66?0x27352e:0x111d20,roughness:.3,metalness:.15});
+   for(let y=4;y<h-1;y+=4.3){box(scene,w*.82,.75,.035,winMat,px,y,pz-d/2-.02,false);box(scene,.035,.75,d*.82,winMat,px-w/2-.02,y,pz,false);}
+  }
+  // Street trees in the sidewalk corners.
+  for(const [tx,tz] of [[cx-14,cz-14],[cx+14,cz+14]]){
+   box(scene,.5,3,.5,mat(0x55483a),tx,1.45,tz,false);
+   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.3,1),foliage[Math.floor(seed*17)%3]);crown.position.set(tx,4,tz);crown.castShadow=true;scene.add(crown);
+  }
+ }
+}
+// Continuous asphalt grid with dashed center lines and sidewalks.
+for(let i=-extent-1;i<=extent+1;i++){
+ const p=i*step;
+ box(scene,14,.12,step*(extent*2+3),asphalt,p,.01,0,false);
+ box(scene,step*(extent*2+3),.12,14,asphalt,0,.01,p,false);
+ for(let q=-extent*2-2;q<=extent*2+2;q++){
+  const d=q*step/2;
+  box(scene,.13,.025,3.4,lane,p,.085,d,false);box(scene,3.4,.025,.13,lane,d,.085,p,false);
+ }
+}
+// Simple city light posts.
+const polemat=mat(0x343d3c,.5,.5), lampmat=new THREE.MeshStandardMaterial({color:0xffedbf,emissive:0xffc86d,emissiveIntensity:1.4});
+for(let i=-extent;i<=extent;i++)for(let j=-extent;j<=extent;j++)if((i+j)%2===0){let x=i*step+9,z=j*step+9;box(scene,.18,5,.18,polemat,x,2.5,z,false);box(scene,1.6,.17,.18,polemat,x+.6,4.85,z,false);box(scene,.48,.16,.4,lampmat,x+1.2,4.77,z,false)}
+// Player vehicle: custom sculpted coupe body, glass canopy, lamps, four wheels.
+const car=new THREE.Group();scene.add(car);car.position.set(0,.56,step-8);
+const bodymat=new THREE.MeshStandardMaterial({color:0xe24e35,metalness:.55,roughness:.25});
+box(car,2.12,.58,4.4,bodymat,0,.35,0);box(car,1.68,.67,2.05,glass,0,.92,-.23);box(car,2.02,.18,1.12,bodymat,0,.53,-1.6);box(car,1.95,.12,.78,dark,0,.62,1.72);
+const bumper=mat(0x222b2d,.35,.5);box(car,2.05,.2,.22,bumper,0,.16,-2.19);box(car,2.05,.2,.22,bumper,0,.16,2.19);
+const headmat=new THREE.MeshStandardMaterial({color:0xffffdf,emissive:0xddeeff,emissiveIntensity:2});box(car,.48,.16,.08,headmat,-.66,.55,-2.23,false);box(car,.48,.16,.08,headmat,.66,.55,-2.23,false);
+const tailmat=new THREE.MeshStandardMaterial({color:0xff283c,emissive:0xff001c,emissiveIntensity:1.6});box(car,.48,.14,.08,tailmat,-.68,.55,2.23,false);box(car,.48,.14,.08,tailmat,.68,.55,2.23,false);
+const tires=[];const tiremat=new THREE.MeshStandardMaterial({color:0x101416,roughness:.8});for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.27,16),tiremat);w.rotation.z=Math.PI/2;w.position.set(x,.12,z);w.castShadow=true;car.add(w);tires.push(w)}
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(2.3,24),new THREE.MeshBasicMaterial({color:0x061012,transparent:true,opacity:.3,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.48;car.add(shadow);
+// Checkpoint gate and glowing marker.
+const gate=new THREE.Group();scene.add(gate);const gateMat=new THREE.MeshStandardMaterial({color:0xd5ff45,emissive:0x99d920,emissiveIntensity:1.7,metalness:.25,roughness:.3});
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3.05,.16,8,36),gateMat);ring.position.y=3.3;gate.add(ring);box(gate,.2,3.5,.2,gateMat,-3,1.7,0,false);box(gate,.2,3.5,.2,gateMat,3,1.7,0,false);box(gate,6.2,.22,.22,gateMat,0,6.35,0,false);
+const marker=new THREE.Mesh(new THREE.CylinderGeometry(0,1.3,3,20),new THREE.MeshBasicMaterial({color:0xd5ff45,transparent:true,opacity:.14,depthWrite:false}));marker.position.y=9;gate.add(marker);
+let speed=0,yaw=0,steer=0,active=false,paused=false,night=false,distance=0,credits=2450,challenge=0,checkpointIndex=0,elapsed=0,toastTimer;
+const targets=[new THREE.Vector3(step*2,0,step),new THREE.Vector3(step*2,0,-step),new THREE.Vector3(0,0,-step*2),new THREE.Vector3(-step,0,-step*2),new THREE.Vector3(-step*2,0,step),new THREE.Vector3(0,0,step*2)];
+function placeGate(){const p=targets[checkpointIndex%targets.length];gate.position.set(p.x,0,p.z);gate.rotation.y=Math.atan2(car.position.x-p.x,car.position.z-p.z);document.querySelector('#missionCopy').textContent=`Érd el az ellenőrzőpontot! ${Math.round(car.position.distanceTo(gate.position))} m van hátra.`}
+placeGate();
+
+// Ambient traffic loops through the grid to make the open city feel alive.
+const traffic=[];const trafficColors=[0x368a83,0xd1a44c,0x586eae,0xb9bcb5,0x7b4d72,0x47945e];
+for(let n=0;n<6;n++){
+ const v=new THREE.Group();const color=mat(trafficColors[n],.34,.35);box(v,1.7,.56,3.5,color,0,.32,0);box(v,1.35,.48,1.55,glass,0,.78,-.08);
+ const tire=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.2,12),tiremat);tire.rotation.z=Math.PI/2;for(const x of [-.86,.86])for(const z of [-1.05,1.05]){const w=tire.clone();w.position.set(x,.1,z);v.add(w)}
+ scene.add(v);traffic.push({mesh:v,t:(n/6)*1,route:n%2,phase:n*.31,speed:5+n%4});
+}
+function trafficPosition(t,route){const span=step*2.5;const u=(t%1)*4;let x,z,dx,dz;
+ if(route===0){if(u<1){x=-span+u*2*span;z=-19;dx=1;dz=0}else if(u<2){x=span-19;z=-19+(u-1)*2*span;dx=0;dz=1}else if(u<3){x=span-19-(u-2)*2*span;z=span-19;dx=-1;dz=0}else{x=-span+19;z=span-19-(u-3)*2*span;dx=0;dz=-1}}
+ else {if(u<1){x=span-u*2*span;z=19;dx=-1;dz=0}else if(u<2){x=-span+19;z=19+(u-1)*2*span;dx=0;dz=1}else if(u<3){x=-span+19+(u-2)*2*span;z=span+19;dx=1;dz=0}else{x=span-19;z=span+19-(u-3)*2*span;dx=0;dz=-1}}
+ return{x,z,dx,dz}}
+
+const keys=new Set();const keyMap={w:'w',arrowup:'w',s:'s',arrowdown:'s',a:'a',arrowleft:'a',d:'d',arrowright:'d',' ':'space'};
+addEventListener('keydown',e=>{const k=keyMap[e.key.toLowerCase()];if(k){keys.add(k);e.preventDefault()}if(e.key.toLowerCase()==='r')resetCar();if(e.key==='Escape'||e.key.toLowerCase()==='p')togglePause()});
+addEventListener('keyup',e=>keys.delete(keyMap[e.key.toLowerCase()]));
+document.querySelectorAll('.touchbtn').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.classList.add('pressed');b.setPointerCapture(e.pointerId)});const release=()=>{keys.delete(k);b.classList.remove('pressed')};b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release)});
+function showToast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800)}
+function resetCar(){speed=0;yaw=0;car.position.set(0,.56,step-8);car.rotation.y=0;showToast('AUTÓ VISSZAÁLLÍTVA • IRÁNY AZ ÚT!')}
+function togglePause(){if(!active)return;paused=!paused;document.querySelector('#pauseScreen').classList.toggle('hidden',!paused)}
+document.querySelector('#startBtn').addEventListener('click',()=>{active=true;document.querySelector('#startScreen').classList.add('hidden');renderer.domElement.focus()});
+document.querySelector('#resumeBtn').addEventListener('click',togglePause);document.querySelector('#pauseBtn').addEventListener('click',togglePause);
+document.querySelector('#nightBtn').addEventListener('click',()=>{night=!night;scene.background.set(night?0x111d2a:0x91a8aa);scene.fog.color.set(night?0x111d2a:0x91a8aa);scene.fog.density=night?.0055:.0039;sun.intensity=night?.38:3.15;sun.color.set(night?0x879bff:0xffe1b8);lampmat.emissiveIntensity=night?4:1.4;document.querySelector('#nightBtn').textContent=night?'☀':'☾';showToast(night?'ÉJSZAKAI VEZETÉS • FÉNYSZÓRÓ BE':'NAPPALI VEZETÉS')});
+let audioCtx=null,osc=null,gain=null,soundOn=false;
+document.querySelector('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;if(soundOn){audioCtx??=new AudioContext();osc=audioCtx.createOscillator();gain=audioCtx.createGain();osc.type='sawtooth';osc.frequency.value=70;gain.gain.value=.012;osc.connect(gain);gain.connect(audioCtx.destination);osc.start();audioCtx.resume()}else if(osc){osc.stop();osc=null}document.querySelector('#soundBtn').textContent=soundOn?'♫':'♪';showToast(soundOn?'MOTORHANG BEKAPCSOLVA':'MOTORHANG KIKAPCSOLVA')});
+
+const mapCanvas=document.querySelector('#map'),mapCtx=mapCanvas.getContext('2d');
+function drawMap(){const c=mapCtx,w=220,h=220;c.clearRect(0,0,w,h);c.fillStyle='#1a2426';c.fillRect(0,0,w,h);const scale=1.12,center=w/2;
+ c.strokeStyle='#64706d';c.lineWidth=7;for(let i=-2;i<=2;i++){let v=center+i*step*scale;c.beginPath();c.moveTo(v,0);c.lineTo(v,h);c.stroke();c.beginPath();c.moveTo(0,v);c.lineTo(w,v);c.stroke()}
+ c.strokeStyle='#c8cbc0';c.lineWidth=1;c.setLineDash([3,5]);for(let i=-2;i<=2;i++){let v=center+i*step*scale;c.beginPath();c.moveTo(v,0);c.lineTo(v,h);c.stroke();c.beginPath();c.moveTo(0,v);c.lineTo(w,v);c.stroke()}c.setLineDash([]);
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const sx=center+i*step*scale,sy=center+j*step*scale;c.fillStyle=(i+j)%7===0?'#506953':'#3c4847';c.fillRect(sx-19,sy-19,38,38)}
+ const toScreen=p=>({x:center+p.x*scale/step,y:center+p.z*scale/step});const gp=toScreen(gate.position);c.fillStyle='#d5ff45';c.beginPath();c.arc(gp.x,gp.y,4,0,Math.PI*2);c.fill();c.strokeStyle='#d5ff45';c.lineWidth=1;c.beginPath();c.arc(gp.x,gp.y,7+Math.sin(elapsed*3)*1.5,0,Math.PI*2);c.stroke();
+ const cp=toScreen(car.position);c.save();c.translate(cp.x,cp.y);c.rotate(-yaw);c.fillStyle='#f15d42';c.beginPath();c.moveTo(0,-6);c.lineTo(4,5);c.lineTo(-4,5);c.closePath();c.fill();c.restore();}
+
+const clock=new THREE.Clock();let uiTimer=0;
+function collides(x,z){for(const s of solids)if(Math.abs(x-s.x)<s.halfX&&Math.abs(z-s.z)<s.halfZ)return true;return false}
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);if(!paused){elapsed+=dt;
+ if(active){const throttle=(keys.has('w')?1:0)-(keys.has('s')?1:0);const turn=(keys.has('d')?1:0)-(keys.has('a')?1:0);const hand=keys.has('space');
+  if(throttle>0)speed=Math.min(42,speed+22*dt);else if(throttle<0)speed=Math.max(-9,speed-26*dt);else speed*=Math.pow(hand?.91:.985,dt*60);
+  if(hand)speed*=Math.pow(.96,dt*60);
+  const grip=Math.min(1,Math.abs(speed)/4);yaw+=turn*dt*(.65+grip*.92)*(speed<0?-1:1);car.rotation.y=yaw;
+  const nx=car.position.x-Math.sin(yaw)*speed*dt,nz=car.position.z-Math.cos(yaw)*speed*dt;
+  if(collides(nx,nz)){speed*=-.22;showToast('VIGYÁZZ, NE ÜTKÖZZ!');}else{car.position.x=nx;car.position.z=nz;distance+=Math.abs(speed)*dt;}
+  tires.forEach(t=>t.rotation.x+=speed*dt*1.7);
+  // Camera follows smoothly, with speed-sensitive distance and a gentle bank.
+  const behind=new THREE.Vector3(Math.sin(yaw)*11,6.1+Math.min(Math.abs(speed)*.025,1),Math.cos(yaw)*11);const desired=car.position.clone().add(behind);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(car.position.x,car.position.y+1.0,car.position.z);camera.fov=THREE.MathUtils.lerp(camera.fov,56+Math.min(Math.abs(speed)*.16,7),dt*2.4);camera.updateProjectionMatrix();
+  traffic.forEach(t=>{t.t=(t.t+dt*t.speed/(step*10))%1;const p=trafficPosition(t.t,t.route);t.mesh.position.set(p.x,.12,p.z);t.mesh.rotation.y=Math.atan2(-p.dx,-p.dz)});
+  const dist=car.position.distanceTo(gate.position);if(dist<7){checkpointIndex++;challenge++;credits+=250;document.querySelector('#credits').textContent=credits.toLocaleString();document.querySelector('#missionTitle').textContent=['ÉJSZAKAI HAJSZA','UTCÁK KÖZT','ZÖLD JELZÉS','VÁROSHATÁR'][challenge%4];document.querySelector('#progress').style.width=`${challenge%4*25}%`;placeGate();showToast('ELLENŐRZŐPONT TELJESÍTVE  +250 KREDIT')}
+  uiTimer+=dt;if(uiTimer>.08){uiTimer=0;const kmh=Math.round(Math.abs(speed)*3.6);document.querySelector('#speed').textContent=String(kmh).padStart(3,'0');document.querySelector('#gear').textContent=speed<-.4?'R':kmh<2?'N':String(Math.min(6,Math.floor(kmh/25)+1));document.querySelector('#rpm').textContent=`${(.8+Math.abs(speed)*.105).toFixed(1)}K RPM`;if(Math.floor(elapsed)%2===0)document.querySelector('#missionCopy').textContent=`Ellenőrzőpont: még ${Math.round(dist)} m.`;}
+ }
+ // Idle camera view still sweeps around the driver's coupe before play.
+ else{camera.position.lerp(new THREE.Vector3(11,7,15),.014);camera.lookAt(car.position.x,1,car.position.z);car.rotation.y=Math.sin(elapsed*.14)*.12;traffic.forEach(t=>{t.t=(t.t+dt*t.speed/(step*10))%1;const p=trafficPosition(t.t,t.route);t.mesh.position.set(p.x,.12,p.z);t.mesh.rotation.y=Math.atan2(-p.dx,-p.dz)})}
+ }
+ drawMap();renderer.render(scene,camera)}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+</script>
+</body>
+</html>
